@@ -15,8 +15,8 @@ services:
     volumes:
       - ./data/mysql:/var/lib/mysql
       - ./database/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
-    ports:
-      - "127.0.0.1:3306:3306"
+    # ports:
+    #   - "127.0.0.1:3306:3306" # 容器內部透過 db:3306 互通，若需宿主機直連資料庫才取消註解
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "securemail", "-psecuremail99"]
       interval: 5s
