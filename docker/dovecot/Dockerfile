@@ -5,6 +5,7 @@ RUN apk add --no-cache \
     dovecot-mysql \
     dovecot-lmtpd \
     dovecot-pop3d \
+    dovecot-pigeonhole-plugin \
     bash \
     ca-certificates
 
@@ -14,6 +15,7 @@ RUN addgroup -g 5000 vmail && \
 
 COPY dovecot.conf /etc/dovecot/dovecot.conf
 COPY dovecot-sql.conf.ext /etc/dovecot/dovecot-sql.conf.ext
+COPY sieve/spam-to-junk.sieve /etc/dovecot/sieve/before/spam-to-junk.sieve
 COPY start.sh /start.sh
 
 RUN chmod +x /start.sh && \

@@ -23,6 +23,36 @@ services:
       timeout: 5s
       retries: 10
 
+  # 1.5 Unbound Local Recursive DNS (避免公共 DNS 查詢 Spamhaus/URIBL 被拒)
+  unbound:
+    build:
+      context: ./docker/unbound
+      dockerfile: Dockerfile
+    container_name: securemail_unbound
+    restart: unless-stopped
+
+  # 1.6 Redis (Rspamd 貝氏統計學習與快取資料庫)
+  redis:
+    image: redis:7-alpine
+    container_name: securemail_redis
+    restart: unless-stopped
+    volumes:
+      - ./data/redis:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  # 1.7 Rspamd Anti-Spam & Anti-Phishing Engine (整合公開情資庫與評分引擎)
+  rspamd:
+    build:
+      context: ./docker/rspamd
+      dockerfile: Dockerfile
+    container_name: securemail_rspamd
+    restart: unless-stopped
+    depends_on:
+      - redis
+      - unbound
+    volumes:
+      - ./data/rspamd:/var/lib/rspamd
+
   # 2. Postfix MTA (設定檔在 ./docker/postfix，郵件存放於本機 ./data/mail)
   postfix:
     build:
@@ -33,6 +63,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      rspamd:
+        condition: service_started
     ports:
       - "25:25"
       - "587:587"
@@ -63,6 +95,7 @@ services:
       - ./data/mail:/var/mail/vhosts
       - ./docker/dovecot/dovecot.conf:/etc/dovecot/dovecot.conf:ro
       - ./docker/dovecot/dovecot-sql.conf.ext:/etc/dovecot/dovecot-sql.conf.ext:ro
+      - ./docker/dovecot/sieve/spam-to-junk.sieve:/etc/dovecot/sieve/before/spam-to-junk.sieve:ro
 
   # 4. SecureMail Web & API Server (使用官方發佈之多架構映像檔)
   web:
@@ -88,6 +121,7 @@ services:
       SMTP_PORT: 25
       IMAP_HOST: dovecot
       IMAP_PORT: 143
+      RSPAMD_URL: http://rspamd:11334
       JWT_SECRET: securemail_production_jwt_master_secret_2026_default
     ports:
       - "33333:3000"
