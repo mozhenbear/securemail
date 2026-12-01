@@ -15,13 +15,15 @@
 [![Postfix](https://img.shields.io/badge/Postfix-MTA-orange?style=for-the-badge&logo=serverfault)](http://www.postfix.org/)
 [![Dovecot](https://img.shields.io/badge/Dovecot-IMAP%2FPOP3-blue?style=for-the-badge&logo=mail.ru)](https://www.dovecot.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Rspamd](https://img.shields.io/badge/Rspamd-Anti--Spam-red?style=for-the-badge)](https://rspamd.com/)
+[![Redis](https://img.shields.io/badge/Redis-Bayes_Cache-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
 
 <br>
 
 **[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)**
 
 <p align="center">
-  <b>SecureMail</b> is an enterprise-grade, privacy-first private email server platform combining <b>Postfix (MTA)</b>, <b>Dovecot (IMAP/POP3)</b>, <b>MySQL 8.0</b>, and a modern <b>TypeScript Webmail</b> frontend. It delivers out-of-the-box multi-layer security audits, RFC 2387 inline CID rendering, Web DLP watermarking, RFC 5545 iCalendar meeting invitations, full compliance archiving, mobile responsive layout, and internationalization.
+  <b>SecureMail</b> is an enterprise-grade, privacy-first private email server platform combining <b>Postfix (MTA)</b>, <b>Dovecot (IMAP/POP3 + Pigeonhole Sieve)</b>, <b>Rspamd (Anti-Spam/Phishing)</b>, <b>Redis</b>, <b>Unbound</b>, <b>MySQL 8.0</b>, and a modern <b>TypeScript Webmail</b> frontend. It delivers out-of-the-box multi-layer security audits, RFC 2387 inline CID rendering, Web DLP watermarking, RFC 5545 iCalendar meeting invitations, full compliance archiving, mobile responsive layout, and internationalization.
 </p>
 
 </div>
@@ -46,7 +48,7 @@
 
 ## 📊 Objective Feature Comparison Matrix
 
-> *Last verified & updated: August 2026. Based on official documentation and publicly available releases of each respective project.*
+> *Last verified & updated: December 2026. Based on official documentation and publicly available releases of each respective project.*
 
 | Capability / Dimension | **SecureMail Enterprise** | **Mailcow: dockerized** | **iRedMail** | **Roundcube Webmail** | **Zimbra Collaboration** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -58,7 +60,7 @@
 | **Full Compliance WORM Archiving** | **✅ Native SHA-256 / Legal Hold** | ⚠️ Via Mailpiler integration | 💰 Paid iRedAdmin-Pro only | ❌ None (MUA only) | 💰 Paid Network Edition only |
 | **Web DLP Dynamic Watermark** | **✅ Native Anti-Leak Overlay** | ❌ None | ❌ None | ❌ None | ❌ None |
 | **5s Undo Send & Scheduled Send** | **✅ Built-in Native Service** | ❌ None | ❌ None | ⚠️ Requires 3rd-party plugin | ❌ None |
-| **Recommended RAM Footprint** | **⚡ Ultra Light (< 300MB RAM)** | 🐢 4GB+ RAM (Rspamd/ClamAV/Solr) | ⚠️ 2GB - 4GB RAM (Amavisd/ClamAV) | ⚡ Light (Requires LAMP/IMAP) | 🐢 8GB+ RAM minimum |
+| **Recommended RAM Footprint** | **⚡ Lightweight (~512MB - 1GB RAM)** | 🐢 4GB+ RAM (Rspamd/ClamAV/Solr) | ⚠️ 2GB - 4GB RAM (Amavisd/ClamAV) | ⚡ Light (Requires LAMP/IMAP) | 🐢 8GB+ RAM minimum |
 | **Docker Compose 1-Line Deploy** | **🚀 Native `docker compose up -d`** | ✅ Native Docker stack | ❌ Bare-metal bash script | ❌ Webmail container only | ❌ Monolithic enterprise installer |
 | **License Model** | **Open Core (Free Community / Enterprise)** | Open Source (GPL-3.0) | Open Source / Paid Pro UI | Open Source (GPL-3.0) | Open Source / Paid Network Ed. |
 
@@ -69,7 +71,7 @@
 2. **Mailcow: dockerized** is a complete mail server suite using SOGo as its primary groupware webmail. It supports native CalDAV/CardDAV and Docker deployment, but does not provide a native outbound email moderation queue or WORM legal hold out-of-the-box (recommends external Mailpiler pairing).
 3. **iRedMail** offers a free core script with open-source components, while advanced web administration, outbound quarantine/throttling, and archiving UI are part of the commercial *iRedAdmin-Pro* license.
 4. **Zimbra Collaboration** provides a comprehensive enterprise suite, with advanced DLP policies, legal hold, and mobile synchronization prioritized in its commercial *Network Edition*.
-5. **SecureMail** integrates the MTA, IMAP engine, database, and a responsive TypeScript Webmail into a unified, lightweight Docker stack with native 7-stage security auditing, privacy tracking isolation, and DLP watermarking enabled out-of-the-box.
+5. **SecureMail** integrates the MTA, Rspamd/Unbound/Redis anti-spam & phishing pipeline, Dovecot IMAP/Sieve engine, database, and a responsive TypeScript Webmail into a unified, lightweight Docker stack with native 7-stage security auditing, privacy tracking isolation, and DLP watermarking enabled out-of-the-box.
 </details>
 
 ---
@@ -78,12 +80,12 @@
 
 | Category | Highlights |
 | :--- | :--- |
-| **🛡️ Privacy & Security** | Web Beacon tracking blocker, Anti-Spam & Anti-Virus heuristics, Web DLP dynamic watermarking, TOTP 2FA, RFC 2387 MIME inline CID engine |
+| **🛡️ Privacy & Security** | Web Beacon tracking blocker & trusted-sender persistence, Postfix + Rspamd (Milter) + Redis + Unbound + Dovecot Sieve pipeline (Spamhaus ZEN/DBL, SURBL, URIBL, OpenPhish, PhishTank, Phishing.Database, Fuzzy & 2-way Bayes auto-move to Junk), Web DLP dynamic watermarking, TOTP 2FA, RFC 2387 MIME inline CID engine |
 | **✉️ Modern Productivity** | 5s Undo Send countdown, Scheduled Send, Multi-signature manager & corporate templates, Cloud big-attachment transfer cards, Out-of-Office auto-responder |
 | **⚖️ Enterprise Audit** | 7-stage outbound email inspection (keywords, recipients, attachment type/size, external recipient approval), manager leave delegation |
 | **📅 Meetings & Directory** | RFC 5545 / RFC 6047 standard iCalendar meeting invitations with 1-click RSVP (Accept / Tentative / Decline), Corporate LDAP/AD sync & SSO (SAML 2.0 / OIDC) |
 | **📱 Mobile Responsive** | Adaptive mobile layout, off-canvas folder drawer, single-column drilldown reader, bottom navigation bar |
-| **📁 Folders & Workflow** | Custom folders lifecycle, 3-in-1 move integration (Context Menu, Batch Toolbar, Reader Actions), dynamic rules filtering |
+| **📁 Folders & Workflow** | Custom folders lifecycle, 3-in-1 move integration (Context Menu, Batch Toolbar, Reader Actions), One-Click Empty Trash / Junk purge, dynamic rules filtering |
 | **🌐 Global Accessibility** | Built-in **English**, **Traditional Chinese (繁體中文)**, **Simplified Chinese (简体中文)** with automatic browser locale detection & global timezone conversion |
 
 ---
@@ -103,7 +105,7 @@ cd securemail
 
 # Launch all services via Docker Compose
 docker compose pull
-docker compose up -d
+docker compose up -d --build
 ```
 
 ### 3. Access Web Portals
@@ -127,7 +129,10 @@ graph TB
     subgraph DockerPlatform["SecureMail Docker Stack"]
         WebNode["Web / API Service (Node.js 20 + TypeScript)<br>Express · MailComposer · MailParser · i18n"]
         Postfix["Postfix MTA<br>Port 25 / 587"]
-        Dovecot["Dovecot IMAP / SASL<br>Port 143 / 993"]
+        Rspamd["Rspamd Anti-Spam / Anti-Phishing<br>Milter · OpenPhish · Phishing.Database · Fuzzy"]
+        Unbound["Unbound Recursive DNS<br>High-Cache Spamhaus / SURBL / URIBL"]
+        Redis[("Redis 7<br>Bayes Auto-Learn & Cache")]
+        Dovecot["Dovecot IMAP / LMTP + Pigeonhole Sieve<br>Port 143 / 993 · Auto-Move Spam to Junk"]
         Database[("MySQL 8.0 Database<br>Accounts · Audits · Calendars · Archives")]
     end
 
@@ -135,6 +140,11 @@ graph TB
     Mobile -->|Mobile Responsive RWD| WebNode
     WebNode -->|SMTP Direct / Audit| Postfix
     WebNode -->|IMAP Mail Access| Dovecot
+    WebNode -->|Bayes Learn Spam/Ham| Rspamd
+    Postfix -->|Milter Scan Port 11332| Rspamd
+    Rspamd -->|DNSBL / DBL / SURBL Queries| Unbound
+    Rspamd -->|Bayes Tokens & Stats| Redis
+    Postfix -->|LMTP Delivery| Dovecot
     Postfix -->|Virtual Maps Query| Database
     Dovecot -->|Auth & Passdb Query| Database
     WebNode -->|ORM & Data Queries| Database

@@ -15,13 +15,15 @@
 [![Postfix](https://img.shields.io/badge/Postfix-MTA-orange?style=for-the-badge&logo=serverfault)](http://www.postfix.org/)
 [![Dovecot](https://img.shields.io/badge/Dovecot-IMAP%2FPOP3-blue?style=for-the-badge&logo=mail.ru)](https://www.dovecot.org/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![Rspamd](https://img.shields.io/badge/Rspamd-Anti--Spam-red?style=for-the-badge)](https://rspamd.com/)
+[![Redis](https://img.shields.io/badge/Redis-Bayes_Cache-DC382D?style=for-the-badge&logo=redis&logoColor=white)](https://redis.io/)
 
 <br>
 
 **[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md)**
 
 <p align="center">
-  <b>SecureMail</b> 是一套針對現代企業安全防護、機密審核、合規歸檔與極致操作體驗打造的企業級安全郵件平台。深度整合 <b>Postfix (MTA)</b>、<b>Dovecot (IMAP/POP3)</b>、<b>MySQL 8.0</b> 與現代化 <b>TypeScript Webmail</b>，開箱即用提供多層次郵件審核、Web Beacon 遠端圖片防追蹤、RFC 5545 標準會議邀請、全量合規歸檔、手機自適應與多國語系支援。
+  <b>SecureMail</b> 是一套針對現代企業安全防護、機密審核、合規歸檔與極致操作體驗打造的企業級安全郵件平台。深度整合 <b>Postfix (MTA)</b>、<b>Dovecot (IMAP/POP3 + Pigeonhole Sieve)</b>、<b>Rspamd (反垃圾/防釣魚)</b>、<b>Redis</b>、<b>Unbound</b>、<b>MySQL 8.0</b> 與現代化 <b>TypeScript Webmail</b>，開箱即用提供多層次郵件審核、Web Beacon 遠端圖片防追蹤、RFC 5545 標準會議邀請、全量合規歸檔、手機自適應與多國語系支援。
 </p>
 
 </div>
@@ -46,7 +48,7 @@
 
 ## 📊 主流郵件方案客觀規格對比矩陣
 
-> *最後核實與更新時間：2026 年 8 月。依據各專案官方最新文檔、開源版本與公開發行規格進行客觀對比。*
+> *最後核實與更新時間：2026 年 12 月。依據各專案官方最新文檔、開源版本與公開發行規格進行客觀對比。*
 
 | 功能特性 / 評測維度 | **SecureMail Enterprise** | **Mailcow: dockerized** | **iRedMail** | **Roundcube Webmail** | **Zimbra Collaboration** |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -58,7 +60,7 @@
 | **全量合規歸檔庫 (WORM)** | **✅ 原生 SHA-256 / Legal Hold** | ⚠️ 建議外掛 Mailpiler | 💰 需加購 iRedAdmin-Pro | ❌ 無 (僅前端客戶端) | 💰 需加購 Network 商業版 |
 | **Web DLP 動態防洩密浮水印** | **✅ 原生動態渲染防截圖** | ❌ 無 | ❌ 無 | ❌ 無 | ❌ 無 |
 | **發信緩衝撤回與預約發信** | **✅ 內建 5s 撤回 / 背景定時** | ❌ 無 | ❌ 無 | ⚠️ 需安裝第三方外掛插件 | ❌ 無 |
-| **系統建議記憶體佔用** | **⚡ 極致輕量 (< 300MB RAM)** | 🐢 需 4GB+ RAM (ClamAV/Solr) | ⚠️ 需 2GB - 4GB RAM | ⚡ 輕量 (需額外 LAMP/IMAP) | 🐢 需 8GB+ RAM 最低配置 |
+| **系統建議記憶體佔用** | **⚡ 輕量高效 (~512MB - 1GB RAM)** | 🐢 需 4GB+ RAM (ClamAV/Solr) | ⚠️ 需 2GB - 4GB RAM | ⚡ 輕量 (需額外 LAMP/IMAP) | 🐢 需 8GB+ RAM 最低配置 |
 | **Docker Compose 一鍵啟動** | **🚀 原生 `docker compose up -d`** | ✅ 原生 Docker 堆疊 | ❌ 腳本裸機安裝 | ❌ 僅提供 Webmail 容器 | ❌ 龐大單體安裝包 |
 | **開源與授權模式** | **Open Core (免費社群 / 企業版)** | 開源 (GPL-3.0) | 開源基礎版 / 商業 Pro 後台 | 開源 (GPL-3.0) | 開源版 / 商業 Network 版 |
 
@@ -69,7 +71,7 @@
 2. **Mailcow: dockerized** 為成熟的 Docker 郵件伺服器套件，群組功能依賴 SOGo 提供 CalDAV/CardDAV，但不具備開箱即用的外發簽核審批流程與 WORM 合規存證（官方建議另行整合 Mailpiler）。
 3. **iRedMail** 提供基礎開源安裝腳本，進階 Web 管理後台、外發隔離節流與郵件歸檔主要集中於商業版 *iRedAdmin-Pro*。
 4. **Zimbra Collaboration** 為全功能企業套件，其深度 DLP 政策、Legal Hold 法規留存與備份等進階功能主要提供於商業 *Network Edition*。
-5. **SecureMail** 將 MTA、IMAP 引擎、資料庫與響應式 TypeScript Webmail 深度整合為極輕量容器堆疊，原生內建 7 階段安全審核、Web Beacon 隱私隔離與動態防洩密浮水印。
+5. **SecureMail** 將 MTA、Rspamd / Unbound / Redis 反垃圾與防釣魚防護鏈、Dovecot IMAP/Sieve 引擎、資料庫與響應式 TypeScript Webmail 深度整合為輕量容器堆疊，原生內建 7 階段安全審核、Web Beacon 隱私隔離與動態防洩密浮水印。
 </details>
 
 ---
@@ -78,12 +80,12 @@
 
 | 領域分類 | 功能重點 |
 | :--- | :--- |
-| **🛡️ 隱私安全防護** | Web Beacon 遠端圖片追蹤阻擋、Anti-Spam/Virus 特徵過濾、Web DLP 動態浮水印、TOTP 雙因子驗證、RFC 2387 內嵌圖片引擎 |
+| **🛡️ 隱私安全防護** | Web Beacon 遠端圖片追蹤阻擋與信任寄件人持久化管理、Postfix + Rspamd (Milter) + Redis + Unbound + Dovecot Sieve 全鏈路反垃圾防護（串接 Spamhaus ZEN/DBL、SURBL、URIBL、OpenPhish、PhishTank、Phishing.Database、Fuzzy 指紋庫與雙向貝氏學習，投遞期自動移入 `Junk` 夾）、Web DLP 動態浮水印、TOTP 雙因子驗證、RFC 2387 內嵌圖片引擎 |
 | **✉️ 現代化辦公效率** | 發信 5 秒倒數一鍵撤回 (Undo Send)、預約定時發信、多簽名檔管理與企業公版範本、超大附件雲端下載卡片、休假自動回覆 |
 | **⚖️ 企業多層審核** | 7 階段安全檢核 (關鍵字、收件人上限、附件大小與類型、外網審核)、主管差旅時區感知代理人指派 |
 | **📅 會議中心與整合** | RFC 5545 / RFC 6047 標準會議邀請，支援 1 鍵回覆出席 (接受/暫定/婉拒)、企業 LDAP/AD 排程同步與 SSO 單一登入 |
 | **📱 行動端手機自適應** | 智慧手機與平板最佳化排版、滑出式資料夾抽屜、單欄下鑽讀信與全螢幕寫信、常駐底部快捷導航列 |
-| **📁 自訂資料夾與規則** | IMAP 自訂資料夾管理、3 合 1 移動整合 (右鍵選單、批次列、閱讀窗格)、多規則自動分類過濾引擎 |
+| **📁 自訂資料夾與規則** | IMAP 自訂資料夾管理、3 合 1 移動整合 (右鍵選單、批次列、閱讀窗格)、一鍵清空垃圾箱／垃圾郵件匣、多規則自動分類過濾引擎 |
 | **🌐 全球化與多時區** | 內建**英文**、**繁體中文**、**簡體中文**，支援瀏覽器語言自動偵測與毫秒級時區雙向轉換 |
 
 ---
@@ -103,7 +105,7 @@ cd securemail
 
 # 透過 Docker Compose 一鍵啟動所有服務
 docker compose pull
-docker compose up -d
+docker compose up -d --build
 ```
 
 ### 3. 存取系統
@@ -111,6 +113,43 @@ docker compose up -d
 - **系統管理員後台**: `http://localhost:33333/admin`
   - 預設管理員帳號: `admin`
   - 預設管理員密碼: `admin123`
+
+---
+
+## 🏗 系統架構與技術堆疊
+
+```mermaid
+graph TB
+    subgraph Clients["客戶端與外部郵件網路"]
+        Browser["桌面瀏覽器 (Webmail / Admin)"]
+        Mobile["行動裝置 / 平板"]
+        ExternalMail["外部郵件伺服器 (Gmail / Outlook)"]
+    end
+
+    subgraph DockerPlatform["SecureMail Docker 堆疊"]
+        WebNode["Web / API 服務 (Node.js 20 + TypeScript)<br>Express · MailComposer · MailParser · i18n"]
+        Postfix["Postfix MTA<br>Port 25 / 587"]
+        Rspamd["Rspamd 反垃圾／防釣魚引擎<br>Milter · OpenPhish · Phishing.Database · Fuzzy"]
+        Unbound["Unbound 本地遞迴 DNS<br>高快取 Spamhaus / SURBL / URIBL 查詢"]
+        Redis[("Redis 7<br>貝氏統計學習與快取")]
+        Dovecot["Dovecot IMAP / LMTP + Pigeonhole Sieve<br>Port 143 / 993 · 自動分流至 Junk"]
+        Database[("MySQL 8.0 資料庫<br>帳號 · 審核 · 行事曆 · 合規歸檔")]
+    end
+
+    Browser -->|HTTP / REST API| WebNode
+    Mobile -->|響應式介面 RWD| WebNode
+    WebNode -->|SMTP 發信與審核| Postfix
+    WebNode -->|IMAP 讀寫郵件| Dovecot
+    WebNode -->|回報垃圾／非垃圾樣本學習| Rspamd
+    Postfix -->|Milter 掃描 Port 11332| Rspamd
+    Rspamd -->|DNSBL / DBL / SURBL 查詢| Unbound
+    Rspamd -->|貝氏特徵寫入與讀取| Redis
+    Postfix -->|LMTP 投遞| Dovecot
+    Postfix -->|虛擬帳號與網域查詢| Database
+    Dovecot -->|認證與 Passdb 查詢| Database
+    WebNode -->|業務資料存取| Database
+    Postfix <-->|SMTP 收發傳輸| ExternalMail
+```
 
 ---
 
